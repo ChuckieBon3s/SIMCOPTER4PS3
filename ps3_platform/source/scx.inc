@@ -8,7 +8,7 @@ static void scx_report(const char *tag){
  pl_flush();
 }
 static void scx_begin(void){
- scx_mask=3;
+ scx_mask=0;
 #ifdef HOST_TEST
  const char *setting=getenv("SCX_MASK");
  if(setting&&setting[0]>='0'&&setting[0]<='3'&&!setting[1])scx_mask=setting[0]-'0';

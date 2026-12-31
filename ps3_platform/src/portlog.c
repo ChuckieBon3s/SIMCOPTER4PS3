@@ -45,12 +45,14 @@ static void durable(FILE*f){if(f){fflush(f);
 }}
 static int log_replace(const char *a,const char *b){
  if(rename(a,b)==0)return 0;
- if(errno!=EEXIST)return -1;
+ /* Some PS3 filesystems report other errors for an existing destination. */
+ struct stat src,dst;
+ if(stat(a,&src)||stat(b,&dst)||!S_ISREG(src.st_mode)||!S_ISREG(dst.st_mode))return -1;
  if(unlink(b)&&errno!=ENOENT)return -1;
  return rename(a,b);
 }
 static FILE *new_log(const char *n){char p[PATHMAX],prev[PATHMAX];if(!path(p,sizeof p,n,NULL)||!path(prev,sizeof prev,n,".previous"))return NULL;
- if(log_replace(p,prev)&&errno!=ENOENT){fprintf(stderr,"portlog: rotate %s: %s\n",n,strerror(errno));return NULL;}
+ if(log_replace(p,prev)&&errno!=ENOENT)return fopen(p,"a");
  return fopen(p,"w");}
 static void log_write(unsigned idx,const char *line,int critical){
  Log*l=&logs[idx];if(!l->fp)return;size_t n=strlen(line);if(l->bytes+n>LIMIT){
@@ -75,7 +77,7 @@ static void emit(pl_level lv,const char *cat,const char *message){
 static void snapshot(void){
  char temp[PATHMAX],dest[PATHMAX];if(!path(temp,sizeof temp,"recent_trace.log",".tmp")||!path(dest,sizeof dest,"recent_trace.log",NULL))return;
  FILE*f=fopen(temp,"w");if(!f)return;
- fprintf(f,"stage=%s total_trace_calls=%llu\n",stage,(unsigned long long)trace_seq);
+ fprintf(f,"Alpha 4 Bravo stage=%s total_trace_calls=%llu\n",stage,(unsigned long long)trace_seq);
  uint64_t first=trace_seq>RING?trace_seq-RING:0;
  for(uint64_t i=first;i<trace_seq;i++){Trace*t=&ring[i%RING];fprintf(f,"%llu %llu ms 0x%08x %s\n",(unsigned long long)t->seq,(unsigned long long)t->ms,(unsigned)t->addr,t->name);}
  durable(f);int close_result=fclose(f);if(!close_result){if(log_replace(temp,dest))fprintf(stderr,"portlog: trace rename failed: %s\n",strerror(errno));}
@@ -89,9 +91,11 @@ int pl_open(const char *directory,const char *build){
  char p[PATHMAX],prev[PATHMAX];
  if(path(p,sizeof p,"crash.log",NULL)&&path(prev,sizeof prev,"crash.log",".previous")&&(!log_replace(p,prev)||errno==ENOENT))crash_fd=open(p,O_CREAT|O_WRONLY|O_APPEND,0644);
  if(path(p,sizeof p,"recent_trace.log",NULL)&&path(prev,sizeof prev,"recent_trace.log",".previous"))log_replace(p,prev);
- if(opened!=COUNT||crash_fd<0){for(unsigned i=0;i<COUNT;i++)if(logs[i].fp){fclose(logs[i].fp);logs[i].fp=NULL;}if(crash_fd>=0)close(crash_fd);crash_fd=-1;pthread_mutex_unlock(&lock);return 0;}
+ if(!opened){for(unsigned i=0;i<COUNT;i++)if(logs[i].fp){fclose(logs[i].fp);logs[i].fp=NULL;}if(crash_fd>=0)close(crash_fd);crash_fd=-1;pthread_mutex_unlock(&lock);return 0;}
  active=1;origin=beat=last_snapshot=now();trace_seq=0;watch_stop=watch_warned=0;strcpy(stage,"logger initialized");
- char msg[300];snprintf(msg,sizeof msg,"build=%s logger initialized",build);clean(msg);emit(PL_INFO,"STARTUP",msg);snapshot();pthread_mutex_unlock(&lock);return 1;
+ char msg[300];snprintf(msg,sizeof msg,"build=%s logger initialized",build);clean(msg);emit(PL_INFO,"STARTUP",msg);
+ for(unsigned i=1;i<COUNT;i++)log_write(i,msg,1),log_write(i,"\n",1);
+ snapshot();pthread_mutex_unlock(&lock);return 1;
 }
 void pl_event(pl_level lv,const char *category,const char *fmt,...){
  if(!category||!fmt)return;char msg[640],cat[64];snprintf(cat,sizeof cat,"%s",category);clean(cat);
