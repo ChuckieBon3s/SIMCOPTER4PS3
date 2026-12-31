@@ -1,0 +1,6 @@
+[0000001803 ms] [ERROR] [SMACK] prepared movie missing full/pkg/USRDIR/game/SIMCOPTER/SMK/CITY0_B.scv
+[0000002345 ms] [ERROR] [SMACK] prepared movie missing full/pkg/USRDIR/game/SIMCOPTER/SMK/MOVIE01.scv
+[0000003917 ms] [INFO] [LOAD] returned result=00000001 progress=100
+[0000003917 ms] [INFO] [STARTUP] CITY LOADER RETURNED
+[0000005909 ms] [INFO] [PAD] mode=flight
+[0000017516 ms] [WARN] [STOP] GAME PROBE target=004308b0 from=004308b0 ESP=00bffeec calls=13722646 imports=11680858

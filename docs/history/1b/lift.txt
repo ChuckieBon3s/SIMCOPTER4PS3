@@ -1,0 +1,41 @@
+[*] SimCopter.exe: base=0x00400000 code=0x00401000-0x004F7600 imports(IAT)=260
+[*] 1039 seeds from ./lift/work/seeds_all.json
+[*] Scanning for call targets in 0x00401000-0x004F7600...
+[*] Found 2966 potential call targets
+[*] Found 163 prologue patterns
+[*] Total unique function candidates: 4100
+[*] Disassembling 4100 initial candidates...
+[*] Disassembling function 1000/4100...
+[*] Disassembling function 2000/4100...
+[*] Disassembling function 3000/4100...
+[*] Disassembling function 4000/4100...
+[*] Discovery round 2: 659 new jmp/call targets...
+[*] Discovery round 3: 3 new jmp/call targets...
+[*] Data scan: 1737 pointers in tables inside code sections
+[*] Data scan: 1481 pointer targets inside a body, kept because they sit in a run of code pointers
+[*] Data scan: probed 1242 pointer targets, rejected 22 that do not decode as code and 98 that land inside an instruction
+[*] Data scan: dropped 43 that no relocated dword names
+[*] Data scan: 2658 functions reachable only via data pointers...
+[*] Discovery round 4: 2658 new jmp/call targets...
+[*] Discovery round 5: 234 new jmp/call targets...
+[*] Discovery round 6: 1 new jmp/call targets...
+[*] Successfully disassembled 7651 functions (6 discovery rounds)
+[*] Dropped 37 entries that are not instruction boundaries
+[*] 2088 scan candidates are labels inside another body: aliases
+[*] 123 C++ EH stubs and funclets: aliases of the function that installs them
+[*] Clamped 1406 function extents to the next function start
+[*] Added 314 branch targets that had no dispatchable body
+[*] Added 118 branch targets that had no dispatchable body
+[*] Added 16 branch targets that had no dispatchable body
+[*] Functions: 8062  (thunks=40, leaves=2401)
+[*] Instructions: 2,802,267
+[*] Byte coverage: 972,078 / 1,009,152 (96.3% of code range)
+[*] Wrote ./lift/work/functions.json (2,227,891 bytes)
+[catalog] 1039 addresses from code-pointer tables in .data
+[*] SimCopter.exe: base=0x00400000 code=0x00401000-0x004F7600 IAT=260 catalog=8062
+[*]   42 routines return to their caller's caller (42 pops)
+[*]   0 outside branch targets added
+============================================================
+  lifted 8062   errors 0   no terminator 86
+  4,034,253 lines of C in 21 files (23 changed), 108.8s
+============================================================

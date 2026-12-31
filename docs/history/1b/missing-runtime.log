@@ -1,0 +1,13 @@
+[0000000000 ms] [INFO] [STARTUP] build=SCPC00001 logger initialized
+[0000000004 ms] [INFO] [RAM] before graphics rc=0 available=20800 KiB total=214016 KiB
+[0000000004 ms] [INFO] [STARTUP] RSX init
+[0000000009 ms] [INFO] [VIDEO] RSX transfer scaler enabled, output 1280x720
+[0000000009 ms] [INFO] [RSX] indexed palette + HUD composition enabled
+[0000000009 ms] [INFO] [RSX] local atlas sprite batch enabled
+[0000000013 ms] [INFO] [RAM] after graphics rc=0 available=7464 KiB total=214016 KiB
+[0000000017 ms] [WARN] [DATA] missing or invalid /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/INIT.DAT
+[0000000017 ms] [WARN] [DATA] missing or invalid /dev_usb000/SC_DATA/INIT.DAT
+[0000000017 ms] [WARN] [DATA] missing or invalid /dev_usb001/SC_DATA/INIT.DAT
+[0000000017 ms] [WARN] [DATA] missing or invalid /dev_hdd0/game/SCPT00112/USRDIR/INIT.DAT
+[0000000076 ms] [INFO] [RSX] frame=1 buffer=0
+[0000010355 ms] [INFO] [STARTUP] clean logger shutdown

@@ -1,0 +1,59 @@
+[0000000000 ms] [INFO] [STARTUP] build=SCPC00004 logger initialized
+[0000000001 ms] [INFO] [BUILD] SimCopter-PS3-v0.1.0-alpha.4
+[0000000007 ms] [INFO] [RAM] before graphics rc=0 available=20800 KiB total=214016 KiB
+[0000000007 ms] [INFO] [STARTUP] RSX init
+[0000000019 ms] [INFO] [RAM] after graphics rc=0 available=7464 KiB total=214016 KiB
+[0000000024 ms] [WARN] [DATA] missing or invalid /dev_hdd0/game/SCPC00004/USRDIR/SC_DATA/INIT.DAT
+[0000000024 ms] [INFO] [DATA] selected /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/
+[0000000079 ms] [INFO] [SCX] boot mask=3 polls=0 messages=0 sleep_us=0 palette_hits=0 palette_overrides=0 elapsed_ms=0
+[0000000082 ms] [INFO] [STARTUP] Validate function table
+[0000000111 ms] [INFO] [STARTUP] generated unaligned read
+[0000000113 ms] [INFO] [STARTUP] generated stack argument and write
+[0000000115 ms] [INFO] [STARTUP] generated integer carry
+[0000000143 ms] [INFO] [STARTUP] Map Classics initialized data
+[0000000177 ms] [INFO] [STARTUP] Classics CRT entry 004DCF20
+[0000000182 ms] [INFO] [STARTUP] CRT constructors
+[0000000195 ms] [INFO] [STARTUP] WinMain
+[0000000226 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00004/USRDIR/CONFIG/COPTER.CFG status=2 bytes=0
+[0000000231 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00004/USRDIR/CONFIG/COPTER.CFG status=2 bytes=0
+[0000000240 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/game/SIMCOPTER/INPUT.CFG status=2 bytes=0
+[0000000244 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/game/SIMCOPTER/INPUT.CFG status=2 bytes=0
+[0000000347 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/game/SIMCOPTER/SOUND/XWHOA.WAV status=2 bytes=0
+[0000000354 ms] [INFO] [SCX] 004309CE mask=3 polls=1 messages=0 sleep_us=1066 palette_hits=0 palette_overrides=0 elapsed_ms=275
+[0000000358 ms] [INFO] [MOVIE] opened 640x280 pitch=640
+[0000000358 ms] [INFO] [MOVIE] opened 460x200 pitch=460
+[0000002842 ms] [INFO] [SCX] 004309CE mask=3 polls=600 messages=0 sleep_us=644512 palette_hits=0 palette_overrides=0 elapsed_ms=2762
+[0000005326 ms] [INFO] [SCX] 004309CE mask=3 polls=1200 messages=0 sleep_us=1309132 palette_hits=0 palette_overrides=0 elapsed_ms=5247
+[0000007634 ms] [INFO] [SCX] 004309CE mask=3 polls=1800 messages=0 sleep_us=1947410 palette_hits=0 palette_overrides=0 elapsed_ms=7554
+[0000010224 ms] [INFO] [SCX] 004309CE mask=3 polls=2400 messages=0 sleep_us=2614805 palette_hits=0 palette_overrides=0 elapsed_ms=10144
+[0000010422 ms] [INFO] [MOVIE] intro=1 decoded=202 presented=202 hidden=0
+[0000011951 ms] [INFO] [SCX] 004309CE mask=3 polls=3000 messages=0 sleep_us=3265066 palette_hits=0 palette_overrides=0 elapsed_ms=11871
+[0000013431 ms] [INFO] [SCX] 004309CE mask=3 polls=3600 messages=0 sleep_us=3909406 palette_hits=0 palette_overrides=0 elapsed_ms=13352
+[0000015005 ms] [INFO] [SCX] 004309CE mask=3 polls=4200 messages=0 sleep_us=4577528 palette_hits=0 palette_overrides=0 elapsed_ms=14925
+[0000016573 ms] [INFO] [SCX] 004309CE mask=3 polls=4800 messages=0 sleep_us=5254800 palette_hits=0 palette_overrides=0 elapsed_ms=16494
+[0000018097 ms] [INFO] [SCX] 004309CE mask=3 polls=5400 messages=0 sleep_us=5905322 palette_hits=0 palette_overrides=0 elapsed_ms=18018
+[0000019528 ms] [INFO] [SCX] 004309CE mask=3 polls=6000 messages=0 sleep_us=6540059 palette_hits=0 palette_overrides=0 elapsed_ms=19449
+[0000020950 ms] [INFO] [SCX] 004309CE mask=3 polls=6600 messages=0 sleep_us=7175438 palette_hits=0 palette_overrides=0 elapsed_ms=20871
+[0000022351 ms] [INFO] [SCX] 004309CE mask=3 polls=7200 messages=0 sleep_us=7801699 palette_hits=0 palette_overrides=0 elapsed_ms=22271
+[0000023940 ms] [INFO] [SCX] 004309CE mask=3 polls=7800 messages=0 sleep_us=8466298 palette_hits=0 palette_overrides=0 elapsed_ms=23860
+[0000025415 ms] [INFO] [SCX] 004309CE mask=3 polls=8400 messages=0 sleep_us=9116379 palette_hits=0 palette_overrides=0 elapsed_ms=25336
+[0000026840 ms] [INFO] [SCX] 004309CE mask=3 polls=9000 messages=0 sleep_us=9743681 palette_hits=0 palette_overrides=0 elapsed_ms=26760
+[0000028346 ms] [INFO] [SCX] 004309CE mask=3 polls=9600 messages=0 sleep_us=10382154 palette_hits=0 palette_overrides=0 elapsed_ms=28266
+[0000029771 ms] [INFO] [SCX] 004309CE mask=3 polls=10200 messages=0 sleep_us=11017072 palette_hits=0 palette_overrides=0 elapsed_ms=29692
+[0000031277 ms] [INFO] [SCX] 004309CE mask=3 polls=10800 messages=0 sleep_us=11677301 palette_hits=0 palette_overrides=0 elapsed_ms=31198
+[0000032705 ms] [INFO] [SCX] 004309CE mask=3 polls=11400 messages=0 sleep_us=12312502 palette_hits=0 palette_overrides=0 elapsed_ms=32626
+[0000034198 ms] [INFO] [SCX] 004309CE mask=3 polls=12000 messages=0 sleep_us=12967144 palette_hits=0 palette_overrides=0 elapsed_ms=34119
+[0000035757 ms] [INFO] [SCX] 004309CE mask=3 polls=12600 messages=0 sleep_us=13640426 palette_hits=0 palette_overrides=0 elapsed_ms=35677
+[0000037327 ms] [INFO] [SCX] 004309CE mask=3 polls=13200 messages=0 sleep_us=14321232 palette_hits=0 palette_overrides=0 elapsed_ms=37248
+[0000038790 ms] [INFO] [SCX] 004309CE mask=3 polls=13800 messages=0 sleep_us=14966137 palette_hits=0 palette_overrides=0 elapsed_ms=38711
+[0000040259 ms] [INFO] [SCX] 004309CE mask=3 polls=14400 messages=0 sleep_us=15616467 palette_hits=0 palette_overrides=0 elapsed_ms=40180
+[0000041802 ms] [INFO] [SCX] 004309CE mask=3 polls=15000 messages=0 sleep_us=16281257 palette_hits=0 palette_overrides=0 elapsed_ms=41723
+[0000042214 ms] [INFO] [MOVIE] intro=2 decoded=838 presented=636 hidden=202
+[0000042581 ms] [INFO] [SCX] 0041CD7F mask=3 polls=15053 messages=0 sleep_us=16337198 palette_hits=1 palette_overrides=0 elapsed_ms=42502
+[0000042680 ms] [INFO] [STARTUP] MENU FRAME
+[0000042684 ms] [INFO] [SCX] menu mask=3 polls=15054 messages=1 sleep_us=16338985 palette_hits=1 palette_overrides=0 elapsed_ms=42605
+[0000042689 ms] [INFO] [MENU] draws=5 indices=194 frame=842 calls=98556
+[0000046505 ms] [INFO] [PAD] up=0 down=1 cross=0 triangle=0 circle=0
+[0000046751 ms] [INFO] [PAD] up=0 down=0 cross=0 triangle=0 circle=0
+[0000049246 ms] [INFO] [PAD] up=1 down=0 cross=0 triangle=0 circle=0
+[0000049475 ms] [INFO] [PAD] up=0 down=0 cross=0 triangle=0 circle=0

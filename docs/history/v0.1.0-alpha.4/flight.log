@@ -1,0 +1,9 @@
+[0000000004 ms] [INFO] [SCX] boot mask=3 polls=0 messages=0 sleep_us=0 palette_hits=0 palette_overrides=0 elapsed_ms=0
+[0000000121 ms] [INFO] [SCX] 004309CE mask=3 polls=1 messages=0 sleep_us=1077 palette_hits=0 palette_overrides=0 elapsed_ms=117
+[0000000798 ms] [INFO] [SCX] 004309CE mask=3 polls=600 messages=0 sleep_us=655211 palette_hits=0 palette_overrides=0 elapsed_ms=793
+[0000001078 ms] [INFO] [SCX] 0041CD7F mask=3 polls=838 messages=0 sleep_us=916754 palette_hits=1 palette_overrides=0 elapsed_ms=1073
+[0000002975 ms] [INFO] [LOAD] returned result=00000001 progress=100
+[0000002975 ms] [INFO] [STARTUP] CITY LOADER RETURNED
+[0000004023 ms] [INFO] [PAD] mode=flight
+[0000005276 ms] [INFO] [SCX] 004309CE mask=3 polls=1200 messages=7 sleep_us=1310608 palette_hits=4 palette_overrides=0 elapsed_ms=5271
+[0000007603 ms] [WARN] [STOP] GAME PROBE target=004308b0 from=004308b0 ESP=00bffeec calls=11621520 imports=35836160

@@ -1,0 +1,24 @@
+[0000000000 ms] [INFO] [STARTUP] build=SCPC00001 logger initialized
+[0000000012 ms] [INFO] [RAM] before graphics rc=0 available=20800 KiB total=214016 KiB
+[0000000012 ms] [INFO] [STARTUP] RSX init
+[0000000034 ms] [INFO] [RAM] after graphics rc=0 available=7464 KiB total=214016 KiB
+[0000000040 ms] [INFO] [DATA] selected /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/
+[0000000177 ms] [INFO] [STARTUP] Validate function table
+[0000000203 ms] [INFO] [STARTUP] generated unaligned read
+[0000000205 ms] [INFO] [STARTUP] generated stack argument and write
+[0000000207 ms] [INFO] [STARTUP] generated integer carry
+[0000000227 ms] [INFO] [STARTUP] Map Classics initialized data
+[0000000263 ms] [INFO] [STARTUP] Classics CRT entry 004DCF20
+[0000000270 ms] [INFO] [STARTUP] CRT constructors
+[0000000282 ms] [INFO] [STARTUP] WinMain
+[0000000416 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00001/USRDIR/CONFIG/COPTER.CFG status=2 bytes=0
+[0000000421 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00001/USRDIR/CONFIG/COPTER.CFG status=2 bytes=0
+[0000000430 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/game/SIMCOPTER/INPUT.CFG status=2 bytes=0
+[0000000433 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/game/SIMCOPTER/INPUT.CFG status=2 bytes=0
+[0000000731 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/game/SIMCOPTER/SOUND/XWHOA.WAV status=2 bytes=0
+[0000000738 ms] [INFO] [MOVIE] opened 640x280 pitch=640
+[0000000739 ms] [INFO] [MOVIE] opened 460x200 pitch=460
+[0000010801 ms] [INFO] [MOVIE] intro=1 decoded=202 presented=202 hidden=0
+[0000042594 ms] [INFO] [MOVIE] intro=2 decoded=838 presented=636 hidden=202
+[0000043233 ms] [INFO] [STARTUP] MENU FRAME
+[0000043242 ms] [INFO] [MENU] draws=5 indices=194 frame=842 calls=157360

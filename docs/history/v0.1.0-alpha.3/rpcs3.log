@@ -1,0 +1,36 @@
+[0000000000 ms] [INFO] [STARTUP] build=SCPC00001 logger initialized
+[0000000002 ms] [INFO] [BUILD] SimCopter-PS3-v0.1.0-alpha.3
+[0000000007 ms] [INFO] [RAM] before graphics rc=0 available=20800 KiB total=214016 KiB
+[0000000007 ms] [INFO] [STARTUP] RSX init
+[0000000012 ms] [INFO] [RSX] transfer scaler selected
+[0000000019 ms] [INFO] [RAM] after graphics rc=0 available=7464 KiB total=214016 KiB
+[0000000025 ms] [INFO] [DATA] selected /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/
+[0000000105 ms] [INFO] [RSX] frame=1 buffer=0
+[0000000110 ms] [INFO] [STARTUP] Validate function table
+[0000000160 ms] [INFO] [STARTUP] generated unaligned read
+[0000000162 ms] [INFO] [STARTUP] generated stack argument and write
+[0000000166 ms] [INFO] [STARTUP] generated integer carry
+[0000000199 ms] [INFO] [STARTUP] Map Classics initialized data
+[0000000246 ms] [INFO] [STARTUP] Classics CRT entry 004DCF20
+[0000000256 ms] [INFO] [STARTUP] CRT constructors
+[0000000276 ms] [INFO] [STARTUP] WinMain
+[0000000319 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00001/USRDIR/CONFIG/COPTER.CFG status=2 bytes=0
+[0000000332 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00001/USRDIR/CONFIG/COPTER.CFG status=2 bytes=0
+[0000000338 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/game/SIMCOPTER/INPUT.CFG status=2 bytes=0
+[0000000343 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/game/SIMCOPTER/INPUT.CFG status=2 bytes=0
+[0000000369 ms] [INFO] [RSX] frame=2 buffer=1
+[0000000502 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/game/SIMCOPTER/SOUND/XWHOA.WAV status=2 bytes=0
+[0000000509 ms] [INFO] [MOVIE] opened 640x280 pitch=640
+[0000000511 ms] [INFO] [MOVIE] opened 460x200 pitch=460
+[0000000615 ms] [INFO] [RSX] frame=3 buffer=0
+[0000010583 ms] [INFO] [MOVIE] intro=1 decoded=202 presented=202 hidden=0
+[0000015415 ms] [INFO] [RSX] 300 presents avg us expand=4424 wait=527 submit=312
+[0000030417 ms] [INFO] [RSX] 300 presents avg us expand=2431 wait=50 submit=188
+[0000042378 ms] [INFO] [MOVIE] intro=2 decoded=838 presented=636 hidden=202
+[0000042845 ms] [INFO] [STARTUP] MENU FRAME
+[0000042850 ms] [INFO] [MENU] draws=5 indices=194 frame=842 calls=141292
+[0000046665 ms] [INFO] [PAD] up=0 down=1 cross=0 triangle=0 circle=0
+[0000046886 ms] [INFO] [PAD] up=0 down=0 cross=0 triangle=0 circle=0
+[0000047875 ms] [INFO] [RSX] 300 presents avg us expand=3243 wait=51 submit=258
+[0000049236 ms] [INFO] [PAD] up=1 down=0 cross=0 triangle=0 circle=0
+[0000049485 ms] [INFO] [PAD] up=0 down=0 cross=0 triangle=0 circle=0

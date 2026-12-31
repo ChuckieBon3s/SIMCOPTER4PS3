@@ -1,0 +1,9 @@
+float4 main(float2 uv : TEXCOORD0, float2 hud : TEXCOORD1,
+            uniform sampler2D indices : TEXUNIT0,
+            uniform sampler2D palette : TEXUNIT1,
+            uniform sampler2D overlay : TEXUNIT2) : COLOR {
+    float i=tex2D(indices,uv).r;
+    float4 c=tex2D(palette,float2((i*255.0+0.5)/256.0,0.5));
+    float4 o=tex2D(overlay,hud);
+    return float4(lerp(c.rgb,o.rgb,o.a),1.0);
+}

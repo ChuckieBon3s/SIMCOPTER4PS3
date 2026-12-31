@@ -1,4 +1,8 @@
-# SimCopter for PlayStation 3
+# SIMCOPTER4PS3
+
+![SimCopter PS3 helicopter over a neon skyline](docs/logo.png)
+
+[Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Build history](CHANGELOG.md) · [Credits](CREDITS.md)
 
 > **No game assets are included in this source repository. Bring your own game data.**  
 > You need your own authorized copy of **SimCopter Classics 1.0.1.4**. The build tools read your local disc image and never download the game.

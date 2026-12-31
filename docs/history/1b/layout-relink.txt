@@ -1,0 +1,6 @@
+   text	   data	    bss	    dec	    hex	filename
+158166650	 179756	36575616	194922022	b9e4626	full/test.elf
+Verified 8062 linked PPU functions against the generated header
+OK
+7ebe8675afc0ae37e505c5df949db806171fc22c7a09e870048189a82311c848  build-real-native-pkg/core.elf
+7ebe8675afc0ae37e505c5df949db806171fc22c7a09e870048189a82311c848  ../../split/build-real-native-pkg/core.elf

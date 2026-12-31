@@ -1,0 +1,19 @@
+[X] Magic: 7f504b47
+[X] Type: 00000001
+[X] Offset to package info: 000000c0
+[ ] unk1: 00000005
+[X] Head Size: 00000080
+[X] Item Count: 00000003
+[X] Package Size: 0000000000f89570
+[X] Data Offset: 0000000000000140
+[X] Data Size: 0000000000f893d0
+[X] ContentID: 'UP0001-SCPC00001_00-SIMCOPTERPC00001'
+[X] QA_Digest: E7A556C688558A2A3688296A1D9858
+[X] K Licensee: 00000000000000000000000000000000
+
+Listing: "SimCopter-PS3-v0.1.0-alpha.3.pkg"
++) overwrite, -) no overwrite
+
+   raw data:+       1040: PARAM.SFO
+  directory:+          0: USRDIR
+ NPDRM SELF:+   16289584: USRDIR/EBOOT.BIN

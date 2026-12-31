@@ -1,0 +1,14 @@
+[0000000159 ms] [ERROR] [FILE] open full/pkg/USRDIR/CONFIG/COPTER.CFG status=2 bytes=0
+[0000000165 ms] [ERROR] [FILE] open full/pkg/USRDIR/CONFIG/COPTER.CFG status=2 bytes=0
+[0000000168 ms] [ERROR] [FILE] open full/pkg/USRDIR/game/SIMCOPTER/INPUT.CFG status=2 bytes=0
+[0000000171 ms] [ERROR] [FILE] open full/pkg/USRDIR/game/SIMCOPTER/INPUT.CFG status=2 bytes=0
+[0000000178 ms] [ERROR] [FILE] open full/pkg/USRDIR/game/SIMCOPTER/SOUND/XWHOA.WAV status=2 bytes=0
+Poll 6 lamp brightness 172936 72429
+Primary 640x480 indices=218 frames=847
+Poll 16 lamp brightness 66955 192898
+Primary 640x480 indices=229 frames=855
+WinMain checkpoint=1 stop=MENU CHECK 004308b0 imports=15519803 calls=41019
+PASS visible menu, Down changes selection, SDL frames=0
+PASS guest started menu sound
+PASS lifted menu load matches all 6321 PCM bytes across the MMIO page boundary
+PASS test-triggered Play, 25284 stereo frames at 44100 Hz, loop and stop

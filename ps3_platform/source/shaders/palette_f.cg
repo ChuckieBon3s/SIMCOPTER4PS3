@@ -1,0 +1,6 @@
+float4 main(float2 uv : TEXCOORD0,
+            uniform sampler2D indices : TEXUNIT0,
+            uniform sampler2D palette : TEXUNIT1) : COLOR {
+    float i=tex2D(indices,uv).r;
+    return float4(tex2D(palette,float2((i*255.0+0.5)/256.0,0.5)).rgb,1.0);
+}

@@ -1,0 +1,7 @@
+#include "movie.h"
+#include "SDL.h"
+#include <stdlib.h>
+#include <string.h>
+typedef struct {SCMovie *m;unsigned pos;} MovieAudio;
+static void audio(void *ud,Uint8 *out,int len){MovieAudio*a=ud;memset(out,0,len);for(int i=0;i+3<len&&a->pos<a->m->pcm_frames;i+=4,a->pos++){const uint8_t*p=a->m->pcm+4*a->pos;int16_t l=(int16_t)(p[0]|p[1]<<8),r=(int16_t)(p[2]|p[3]<<8);memcpy(out+i,&l,2);memcpy(out+i+2,&r,2);}}
+int sc_movie_play(const char*path,int w,int h){SCMovie m;if(w<1||h<1||w>4096||h>4096||sc_movie_open(&m,path))return -1;uint32_t*out=calloc((size_t)w*h,4);if(!out){sc_movie_close(&m);return -1;}MovieAudio a={&m,0};SDL_AudioSpec spec={0};spec.freq=44100;spec.format=AUDIO_S16SYS;spec.channels=2;spec.samples=512;spec.callback=audio;spec.userdata=&a;SDL_AudioDeviceID dev=SDL_OpenAudioDevice(NULL,0,&spec,NULL,0);if(!dev){free(out);sc_movie_close(&m);return -1;}uint32_t start=SDL_GetTicks();int rc;int dw=w,dh=(int)((uint64_t)w*m.h/m.w);if(dh>h){dh=h;dw=(int)((uint64_t)h*m.w/m.h);}while((rc=sc_movie_next(&m))>0){a.pos=0;SDL_PauseAudioDevice(dev,0);for(int y=0;y<dh;y++)for(int x=0;x<dw;x++)out[(size_t)(y+(h-dh)/2)*w+x+(w-dw)/2]=m.rgb[(size_t)y*m.h/dh*m.w+(size_t)x*m.w/dw];lite_video_present(out,w,h);uint32_t deadline=(uint32_t)((uint64_t)m.index*1000*m.den/m.num);while((uint32_t)(SDL_GetTicks()-start)<deadline){SDL_Event e;while(SDL_PollEvent(&e)){if(e.type==SDL_QUIT){rc=-1;goto done;}}SDL_Delay(1);}}done:SDL_CloseAudioDevice(dev);free(out);sc_movie_close(&m);return rc<0?-1:0;}

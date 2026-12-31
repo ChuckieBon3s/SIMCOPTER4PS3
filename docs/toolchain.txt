@@ -1,0 +1,3 @@
+ps3dev ca1f0c4dc92a385c4fc240fed225ddcda545f628 2026-12-22 fix install paths in release packages
+PSL1GHT c857f0e873428d4fe82c5ebda92e893f371b4506 2026-12-28 librsxcgc: two cases of wrong code in loops fixed
+ps3libraries f671e1158e5db2520c172bd600d55d9fce3d15d0 2026-11-04 Change workflow triggers in test.yml

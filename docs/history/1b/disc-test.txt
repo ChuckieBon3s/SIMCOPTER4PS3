@@ -1,0 +1,8 @@
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.047s
+
+OK
+Matched Classics executable on disc
+Matched Classics executable on disc
+Using verified external Classics executable /tmp/tmp735sctuk/external.exe

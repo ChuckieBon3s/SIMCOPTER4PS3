@@ -1,0 +1,16 @@
+[0000000009 ms] [INFO] [SCX] boot mask=0 polls=0 messages=0 sleep_us=0 palette_hits=0 palette_overrides=0 elapsed_ms=0
+[0000000210 ms] [INFO] [SCX] 004309CE mask=0 polls=1 messages=0 sleep_us=0 palette_hits=0 palette_overrides=0 elapsed_ms=201
+[0000000368 ms] [INFO] [SCX] 004309CE mask=0 polls=600 messages=0 sleep_us=0 palette_hits=0 palette_overrides=0 elapsed_ms=359
+[0000000404 ms] [INFO] [SCX] 0041CD7F mask=0 polls=838 messages=0 sleep_us=0 palette_hits=1 palette_overrides=0 elapsed_ms=394
+[0000000005 ms] [INFO] [SCX] boot mask=1 polls=0 messages=0 sleep_us=0 palette_hits=0 palette_overrides=0 elapsed_ms=0
+[0000000209 ms] [INFO] [SCX] 004309CE mask=1 polls=1 messages=0 sleep_us=1140 palette_hits=0 palette_overrides=0 elapsed_ms=204
+[0000001004 ms] [INFO] [SCX] 004309CE mask=1 polls=600 messages=0 sleep_us=760008 palette_hits=0 palette_overrides=0 elapsed_ms=999
+[0000001321 ms] [INFO] [SCX] 0041CD7F mask=1 polls=838 messages=0 sleep_us=1039130 palette_hits=1 palette_overrides=0 elapsed_ms=1316
+[0000000004 ms] [INFO] [SCX] boot mask=2 polls=0 messages=0 sleep_us=0 palette_hits=0 palette_overrides=0 elapsed_ms=0
+[0000000091 ms] [INFO] [SCX] 004309CE mask=2 polls=1 messages=0 sleep_us=0 palette_hits=0 palette_overrides=0 elapsed_ms=87
+[0000000114 ms] [INFO] [SCX] 004309CE mask=2 polls=600 messages=0 sleep_us=0 palette_hits=0 palette_overrides=0 elapsed_ms=109
+[0000000130 ms] [INFO] [SCX] 0041CD7F mask=2 polls=838 messages=0 sleep_us=0 palette_hits=1 palette_overrides=0 elapsed_ms=126
+[0000000006 ms] [INFO] [SCX] boot mask=3 polls=0 messages=0 sleep_us=0 palette_hits=0 palette_overrides=0 elapsed_ms=0
+[0000000182 ms] [INFO] [SCX] 004309CE mask=3 polls=1 messages=0 sleep_us=1088 palette_hits=0 palette_overrides=0 elapsed_ms=176
+[0000000870 ms] [INFO] [SCX] 004309CE mask=3 polls=600 messages=0 sleep_us=660201 palette_hits=0 palette_overrides=0 elapsed_ms=863
+[0000001151 ms] [INFO] [SCX] 0041CD7F mask=3 polls=838 messages=0 sleep_us=918258 palette_hits=1 palette_overrides=0 elapsed_ms=1145

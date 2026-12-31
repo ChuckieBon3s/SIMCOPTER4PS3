@@ -1,0 +1,4 @@
+·A 0:00:00.079899 SYS: Firmware version: 4.93
+·! 0:00:03.276473 {Pad Thread} Input: Pad 0: device='Keyboard', handler=Keyboard, VID=0x0, PID=0x0, class_type=0x0, class_profile=0x0
+·E 0:00:03.280243 {cellAudio Thread} cellAudio: Failed to open audio backend. Make sure that no other application is running that might block audio access (e.g. Netflix).
+·S 0:00:03.474163 {RSX [0x0000000]} RSX: GL RENDERER: llvmpipe (LLVM 19.1.7, 256 bits) (Mesa)

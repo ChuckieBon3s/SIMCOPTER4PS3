@@ -1,0 +1,4 @@
+   text	   data	    bss	    dec	    hex	filename
+158166938	 179788	36575744	194922470	b9e47e6	full/test.elf
+Verified 8062 linked PPU functions against the generated header
+OK

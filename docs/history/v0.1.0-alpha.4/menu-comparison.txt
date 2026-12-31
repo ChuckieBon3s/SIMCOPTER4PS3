@@ -1,0 +1,21 @@
+
+docs/history/v0.1.0-alpha.3/rpcs3.log
+[0000000002 ms] [INFO] [BUILD] SimCopter-PS3-v0.1.0-alpha.3
+[0000000025 ms] [INFO] [DATA] selected /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/
+[0000000019 ms] [INFO] [RAM] after graphics rc=0 available=7464 KiB total=214016 KiB
+[0000042845 ms] [INFO] [STARTUP] MENU FRAME
+[0000042845 ms] [INFO] [STARTUP] MENU FRAME
+Errors logged 5
+[0000000502 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/game/SIMCOPTER/SOUND/XWHOA.WAV status=2 bytes=0
+Directional presses 2
+
+docs/history/v0.1.0-alpha.4/rpcs3.log
+[0000000001 ms] [INFO] [BUILD] SimCopter-PS3-v0.1.0-alpha.4
+[0000000024 ms] [INFO] [DATA] selected /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/
+[0000000019 ms] [INFO] [RAM] after graphics rc=0 available=7464 KiB total=214016 KiB
+[0000042680 ms] [INFO] [STARTUP] MENU FRAME
+[0000042684 ms] [INFO] [SCX] menu mask=3 polls=15054 messages=1 sleep_us=16338985 palette_hits=1 palette_overrides=0 elapsed_ms=42605
+[0000042680 ms] [INFO] [STARTUP] MENU FRAME
+Errors logged 5
+[0000000347 ms] [ERROR] [FILE] open /dev_hdd0/game/SCPC00001/USRDIR/SC_DATA/game/SIMCOPTER/SOUND/XWHOA.WAV status=2 bytes=0
+Directional presses 2

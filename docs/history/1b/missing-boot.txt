@@ -1,0 +1,6 @@
+01 main entered
+02 logger init
+03 before video
+04 video ready
+05 no prepared data
+06 setup exit

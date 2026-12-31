@@ -1,0 +1,6 @@
+void main(float4 pos : POSITION,float2 uv : TEXCOORD0,float4 color : COLOR0,
+ uniform float4 row0,uniform float4 row1,uniform float4 row2,uniform float4 row3,
+ out float4 clip : POSITION,out float2 tex : TEXCOORD0,out float4 tint : COLOR0){
+ clip=float4(dot(pos,row0),dot(pos,row1),dot(pos,row2),dot(pos,row3));
+ tex=uv;tint=color;
+}
