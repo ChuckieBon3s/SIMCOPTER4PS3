@@ -11,7 +11,7 @@ int dd8_present(const DD8 *s){
  if(rsx)return rsx<0?-1:0;
  if(dd8_rgb(s,sc_video_output,w,h))return -1;
  extern int sc_in_world;
- sc_fps_overlay(sc_video_output,w,h);
+
  lite_video_present(sc_video_output,w,h);
  return 0;
 }

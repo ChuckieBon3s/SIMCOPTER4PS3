@@ -21,7 +21,7 @@ static u32 idx_f_off;
 extern void sc_rgba_overlay(uint32_t*,unsigned,unsigned);
 static void init_indexed(void){
  /* Use RSX transfer scaling by default. Indexed shader produced striped frames in RPCS3. */
- FILE *flag=fopen("/dev_hdd0/game/SCPC00004/USRDIR/RSX_INDEXED","rb");
+ FILE *flag=fopen("/dev_hdd0/game/SCPC00403/USRDIR/RSX_INDEXED","rb");
  if(!flag){pl_event(PL_INFO,"RSX","transfer scaler selected");return;}
  fclose(flag);
  if(!upload)return;
@@ -37,7 +37,7 @@ static void init_indexed(void){
  memcpy(local,fp,fs);
  indexed_enabled=1;
  pl_event(PL_INFO,"RSX","indexed palette + HUD composition enabled");
- flag=fopen("/dev_hdd0/game/SCPC00004/USRDIR/RSX_LEGACY_HUD","rb");
+ flag=fopen("/dev_hdd0/game/SCPC00403/USRDIR/RSX_LEGACY_HUD","rb");
  if(flag){fclose(flag);return;}
  if(local_fragment(palette_fp,&palette_f_off)&&local_fragment(sprite_fp,&sprite_f_off)){
   uint32_t *atlas=rsxMemalign(128,ATLAS_STRIDE*ATLAS_H);

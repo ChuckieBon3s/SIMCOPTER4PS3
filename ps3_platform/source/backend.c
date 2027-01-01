@@ -39,7 +39,7 @@ static u32 *upload;
 static u32 upload_off;
 static void init_indexed(void);
 static void init_scaler(void){
-    FILE *flag=fopen("/dev_hdd0/game/SCPC00004/USRDIR/CPU_SCALE","rb");
+    FILE *flag=fopen("/dev_hdd0/game/SCPC00403/USRDIR/CPU_SCALE","rb");
     if(flag){fclose(flag);pl_event(PL_INFO,"VIDEO","CPU_SCALE override");return;}
     if(height<480||width<848||width>1920||height>1080)return;
     void *p=memalign(1024*1024,2*SLOT_BYTES);
@@ -120,10 +120,10 @@ int lite_video_init(int *w, int *h) {
     if (!depth || rsxAddressToOffset(depth, &depth_offset) != 0) return -1;
     set_target(cur);
     init_scaler();
-    init_indexed();
+    /* Plain 4:3 transfer, without indexed shaders. */
     sysUtilRegisterCallback(SYSUTIL_EVENT_SLOT0, sysutil_cb, NULL);
     ioPadInit(7);
-    *w = (int)width; *h = (int)height;
+    *w = 640; *h = 480;
     return 0;
 }
 
@@ -144,9 +144,10 @@ static int ready_for_frame(void){
 }
 static void send_flip(void){
     gcmResetFlipStatus();
-    frame_stage(42,cur,"RSX flip");
+
     if(gcmSetFlip(context,cur)!=0){pl_event(PL_ERROR,"RSX","flip rejected");SDL_Event e={0};e.type=SDL_QUIT;lite_push_event(&e);return;}
     rsxFlushBuffer(context);
+    frame_stage(42,cur,"RSX flip");
     gcmSetWaitFlip(context);
     cur ^= 1;
     set_target(cur);
@@ -154,9 +155,16 @@ static void send_flip(void){
 }
 
 void lite_video_present(const Uint32 *px,int w,int h){
-    if(w!=(int)width||h!=(int)height||!ready_for_frame())return;
+    if(!px||w!=640||h!=480||!ready_for_frame())return;
+    unsigned dw=width<height*4/3?width:height*4/3, dh=dw*3/4;
+    unsigned left=(width-dw)/2, top=(height-dh)/2;
     borders_clean[cur]=0;
-    memcpy(buffer[cur],px,(size_t)h*pitch);
+    memset(buffer[cur],0,(size_t)height*pitch);
+    for(unsigned y=0;y<dh;y++){
+        u32 *dst=buffer[cur]+(top+y)*width+left;
+        const u32 *src=px+(y*480/dh)*640;
+        for(unsigned x=0;x<dw;x++)dst[x]=src[x*640/dw];
+    }
     send_flip();
 }
 
@@ -173,7 +181,7 @@ int sc_rsx_world(const DD8 *s){
     /* The other slot is in flight while the CPU prepares this one. */
     u64 start=sysGetSystemTime();
     dd8_expand(s,pixels);
-    sc_fps_overlay(pixels,s->w,s->h);
+
     u64 expanded=sysGetSystemTime();
     if(!ready_for_frame())return -1;
     u64 ready=sysGetSystemTime();

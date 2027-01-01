@@ -1,8 +1,8 @@
 static int test_controls(void){
  uint32_t h=0x60050000;
  SCPad chord={.l2=1,.r2=1,.cross=1};
- sc_wide=0;pad_apply(h,&chord);CHECK_MQ(sc_wide&&!mq_held[32]);
- pad_apply(h,&chord);CHECK_MQ(sc_wide&&!mq_held[32]);
+ sc_wide=0;pad_apply(h,&chord);CHECK_MQ(!sc_wide&&!mq_held[32]);
+ pad_apply(h,&chord);CHECK_MQ(!sc_wide&&!mq_held[32]);
  chord.l2=0;pad_apply(h,&chord);CHECK_MQ(!mq_held[32]);
  pad_apply(h,&(SCPad){0});
  chord.l2=1;pad_apply(h,&chord);CHECK_MQ(!sc_wide&&!mq_held[32]);

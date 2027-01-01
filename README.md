@@ -1,4 +1,6 @@
-# SIMCOPTER4PS3
+# SIMCOPTER4PS3 · Alpha 4 Charlie
+
+[Install, test and collect Charlie logs](docs/CHARLIE.md)
 
 ![SimCopter PS3 helicopter over a neon skyline](docs/logo.png)
 
@@ -9,7 +11,7 @@
 
 This experimental port translates the original PC executable from x86 instructions into C on your computer, then compiles that code for the PS3’s PowerPC processor. The installed application reads a separate `SC_DATA` folder from USB or internal storage.
 
-**v0.1.0-alpha.4** targets PS3 HEN under title ID `SCPC00004`. This is a hardware test build. Startup, sustained gameplay and frame rate on a real console remain unverified.
+**v0.1.0-alpha.4c** targets PS3 HEN under title ID `SCPC00403`. This is a hardware test build. Startup, sustained gameplay and frame rate on a real console remain unverified.
 
 ## What belongs on GitHub
 
@@ -37,12 +39,12 @@ If the disc lacks the matching executable, append the path to your own `SimCopte
 
 ## Install and test on HEN
 
-1. Back up existing saves and configuration before reinstalling alpha.4. Copy the locally built PKG and the whole `SC_DATA` folder to the root of a FAT32 USB drive.
+1. Back up existing saves and configuration before reinstalling Charlie. Copy the locally built PKG and the whole `SC_DATA` folder to the root of a FAT32 USB drive.
 2. Check that `SC_DATA/INIT.DAT` and `SC_DATA/game/SIMCOPTER/` exist directly under that root. Preserve filename case and avoid nesting a second `SC_DATA` folder inside the first.
 3. Enable HEN and choose **Package Manager → Install Package Files → Standard**. Install your PKG and leave the USB drive connected.
 4. Launch from the XMB. For the first test, use 4:3, let both intros finish and try moving through the menu before starting a career.
 
-For internal storage, copy the entire folder to `/dev_hdd0/game/SCPC00004/USRDIR/SC_DATA/`. The loader checks alpha.4 internal data first, then alpha.3 internal data, USB000, USB001 and finally a legacy v12 installation. Check `runtime.log` to confirm which copy loaded.
+For internal storage, copy the entire folder to `/dev_hdd0/game/SCPC00403/USRDIR/SC_DATA/`. The loader checks Charlie internal data first, then USB000 and USB001. Check `runtime.log` to confirm which copy loaded.
 
 ### Menu controls
 
@@ -53,7 +55,7 @@ For internal storage, copy the entire folder to `/dev_hdd0/game/SCPC00004/USRDIR
 | Triangle | Enter |
 | Circle or Start | Escape |
 | Select | Switch between menu and flight controls |
-| L2 + R2 + Cross in menu mode | Toggle the wider world view |
+| L2 + R2 + Cross in menu mode | Reserved in fixed 4:3 mode |
 
 ## GitHub projects and their roles
 
@@ -83,10 +85,9 @@ The PCRecomp backend also credits `linksawakening-portable/platform_psl1ght.c` f
 
 ## Next tests and contributions
 
-- Compare alpha.3 and alpha.4 with the same data, display settings and controller inputs. Follow the [HEN comparison procedure](docs/HEN.md) to isolate the timing and palette changes.
-- Check widescreen rendering against 4:3 in the same city. Measure frame times on hardware before evaluating further RSX work toward the 60 FPS goal.
+- Test a first launch and a new career using [the Charlie procedure](docs/CHARLIE.md).
 - Run `bash scripts/test-source.sh` before submitting a change. This runs the same source checks as [GitHub Actions](.github/workflows/source.yml).
 
-If startup hangs, **copy the logs before relaunching**. Look under `/dev_hdd0/game/SCPC00004/USRDIR/` for `boot.log` and the `logs/` folder. If the main log is missing, check `/dev_hdd0/tmp/SCPC00004.log`. Include the console model, firmware, HEN version, storage location, last visible screen and steps to reproduce. Review logs for private information before posting.
+If startup hangs, **copy the logs before relaunching**. Look under `/dev_hdd0/game/SCPC00403/USRDIR/` for `boot.log` and the `logs/` folder. If the main log is missing, check `/dev_hdd0/tmp/SCPC00403.log`. Include the console model, firmware, HEN version, storage location, last visible screen and steps to reproduce. Review logs for private information before posting.
 
 See the [changelog](CHANGELOG.md) for known limitations. This is an independent fan project unaffiliated with Maxis or Electronic Arts. Third-party licenses cover their respective code and grant no rights to the original game assets.

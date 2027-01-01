@@ -17,10 +17,10 @@ static void pad_apply(uint32_t h,const SCPad *p){
   pl_event(PL_INFO,"PAD","mode=%s",flight_mode?"flight":"menu");
  }
  select_was_down=p->select;
- /* Only the menu can change render mode. Consume Cross until it is released. */
+ /* Ignore the former width toggle. Consume Cross until it is released. */
  if(!sc_in_world&&!flight_mode&&p->l2&&p->r2&&p->cross&&!wide_latch){
-  sc_wide=!sc_wide;wide_latch=1;sc_wide_notice=usec()+2500000ull;
-  pl_event(PL_INFO,"VIDEO","menu toggle width=%d",sc_wide?848:640);
+  sc_wide=0;wide_latch=1;
+  pl_event(PL_INFO,"VIDEO","fixed width=%d",sc_wide?848:640);
  }
  if(!p->cross)wide_latch=0;
  unsigned char next[256]={0};

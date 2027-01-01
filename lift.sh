@@ -60,6 +60,5 @@ python3 full/resources.py "$exe"
 echo "Cataloging x86 functions and lifting them to C"
 (cd lift && python3 tools/catalog.py && python3 run_lift.py)
 python3 "$root/tools/split.py"
-python3 "$root/tools/widescreen.py"
+
 echo "Generated C in $PWD/parts"
-python3 "$root/patches/apply-scx.py"
