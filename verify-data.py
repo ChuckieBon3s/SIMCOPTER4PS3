@@ -1,4 +1,4 @@
-"""Check the supplied 1b data release, including copies on removable drives."""
+"""Check a Delta data folder against the SHA-256 manifest."""
 import hashlib,sys
 from pathlib import Path
 root=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parent/'SC_DATA'

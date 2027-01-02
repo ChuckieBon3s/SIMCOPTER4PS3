@@ -30,9 +30,10 @@ static void mq_pump(void){
   if(e.type==SDL_QUIT)stop("USER EXIT",0);
  }
  if(sc_pad.select&&sc_pad.start)stop("USER EXIT",0);
- static int square;
- if(sc_pad.square&&!square){pl_event(PL_INFO,"PAD","manual trace");pl_flush();}
- square=sc_pad.square;
+ extern void pilot_open(void);
+ static int triangle;
+ if(gdi_drawn>=5&&!flight_mode&&!sc_in_world&&sc_pad.triangle&&!triangle)pilot_open();
+ triangle=sc_pad.triangle;
  if(gdi_drawn>=5)pad_apply(h,&sc_pad);
 #endif
 }

@@ -17,18 +17,18 @@ static void pad_apply(uint32_t h,const SCPad *p){
   pl_event(PL_INFO,"PAD","mode=%s",flight_mode?"flight":"menu");
  }
  select_was_down=p->select;
- /* Only the menu can change render mode. Consume Cross until it is released. */
+ /* Set projection before loading a city. Consume Cross until it is released. */
  if(!sc_in_world&&!flight_mode&&p->l2&&p->r2&&p->cross&&!wide_latch){
   sc_wide=!sc_wide;wide_latch=1;sc_wide_notice=usec()+2500000ull;
-  pl_event(PL_INFO,"VIDEO","menu toggle width=%d",sc_wide?848:640);
+  pl_event(PL_INFO,"VIDEO","selected world width=%d",sc_wide?848:640);
  }
  if(!p->cross)wide_latch=0;
  unsigned char next[256]={0};
- next[27]=p->start;
+ next[27]=flight_mode&&p->start;
  if(!flight_mode){
   next[38]=p->up||p->ly< -28;next[40]=p->down||p->ly>28;
   next[37]=p->left||p->lx< -28;next[39]=p->right||p->lx>28;
-  next[32]=p->cross&&!wide_latch;next[27]|=p->circle;next[13]=p->triangle;
+  next[32]=p->square;next[27]=p->circle;next[13]=(p->cross&&!wide_latch)||p->start;
  }else{
   next[38]=p->ly< -28;next[40]=p->ly>28;
   next['A']=p->lx< -28;next['S']=p->lx>28;

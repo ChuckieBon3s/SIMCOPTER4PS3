@@ -1,15 +1,15 @@
 static int test_controls(void){
  uint32_t h=0x60050000;
  SCPad chord={.l2=1,.r2=1,.cross=1};
- sc_wide=0;pad_apply(h,&chord);CHECK_MQ(sc_wide&&!mq_held[32]);
- pad_apply(h,&chord);CHECK_MQ(sc_wide&&!mq_held[32]);
- chord.l2=0;pad_apply(h,&chord);CHECK_MQ(!mq_held[32]);
+ sc_wide=0;pad_apply(h,&chord);CHECK_MQ(sc_wide&&!mq_held[13]);
+ pad_apply(h,&chord);CHECK_MQ(sc_wide&&!mq_held[13]);
+ chord.l2=0;pad_apply(h,&chord);CHECK_MQ(!mq_held[13]);
  pad_apply(h,&(SCPad){0});
- chord.l2=1;pad_apply(h,&chord);CHECK_MQ(!sc_wide&&!mq_held[32]);
+ chord.l2=1;pad_apply(h,&chord);CHECK_MQ(!sc_wide&&!mq_held[13]);
  pad_apply(h,&(SCPad){0});
  SCPad p={.cross=1,.up=1};
  pad_apply(h,&p);
- CHECK_MQ(mq_count==2&&mq_held[32]&&mq_held[38]);
+ CHECK_MQ(mq_count==2&&mq_held[13]&&mq_held[38]);
  pad_apply(h,&p);CHECK_MQ(mq_count==2);
  p.select=1;pad_apply(h,&p);pad_apply(h,&p);
  CHECK_MQ(flight_mode&&mq_held['F']&&!mq_held[38]);

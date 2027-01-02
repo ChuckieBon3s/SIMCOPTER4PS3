@@ -1,3 +1,4 @@
+static uint32_t primary_status;
 /* Guest DirectSound primary and secondary buffers. */
 #define DS_CALL 0x6f001000u
 #define DS_VT 0x32000u
@@ -12,8 +13,10 @@ static unsigned buffer_slot;
 static void buffer_com(void){unsigned m=buffer_slot,n=0;uint32_t v=0,a=ARG(1),b=ARG(2);if(a!=SB_OBJ){pcm_com(a,m);return;}if(!primary_refs)stop("DSOUND invalid buffer",a);switch(m){
 case 1:n=1;v=++primary_refs;break;case 2:n=1;v=--primary_refs;break;
 case 14:n=2;if(!b||MEM16(b)!=1||(MEM16(b+2)!=1&&MEM16(b+2)!=2)||(MEM16(b+14)!=8&&MEM16(b+14)!=16)){v=0x80070057u;break;}hle_bounded_ptr(b,16);for(unsigned i=0;i<4;i++)primary_format[i]=MEM32(b+4*i);break;
-case 12:n=4;v=0;break; /* primary mixer clock only; no PCM submitted */
-case 18:n=1;break;
+case 13:n=2;v=0x88780032u;break; /* DSERR_INVALIDCALL on primary */
+case 9:n=2;if(b)MEM32(b)=primary_status;else v=0x80070057u;break;
+case 12:n=4;primary_status=1|((ARG(4)&1)?4:0);v=0;break; /* primary mixer clock only; no PCM submitted */
+case 18:n=1;primary_status=0;break;
 default:stop("DSOUND buffer unsupported method",SB_CALL+m);}
 g_eax=v;g_esp+=4*(1+n);pl_event(PL_INFO,"DSOUND_BUFFER","slot=%u result=%08x",m,v);}
 

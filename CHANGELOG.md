@@ -1,3 +1,10 @@
+# Unreleased · Alpha 4 Juliet
+
+- **Golf** reached the main menu on [PS3 hardware](docs/PS3-STATUS.md) and recorded controller input. The run ended during window cleanup.
+- **Hotel** mapped Cross to confirm, added a local pilot profile with the PS3 keyboard and implemented missing exit handling.
+- **India** added movie read-ahead, frame timing and direct USB logging with an internal storage fallback.
+- **Juliet** added an experimental 848×480 city view and a 640×480 option. The desktop harness reached flight at both widths. PS3 gameplay testing is pending.
+
 # v0.1.0-alpha.4
 
 Independent HEN title SCPC00004. See [testing instructions](docs/HEN.md). This package reuses the verified alpha.3 lift and rebuilds the two affected game units and platform services. It does not include a Windows patcher or a modified game executable. The full source build applies patches/apply-scx.py after the widescreen hooks. SHA-256 and call-site counts guard against modifying another build.

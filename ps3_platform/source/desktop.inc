@@ -47,14 +47,17 @@ static void menu_poll(void){
  if(probe&&gdi_drawn>=5){
   uint32_t h_probe=windows[0].handle;
   ++polls;
+  if(!strcmp(probe,"back")){if(polls==6||polls==9)pad_apply(h_probe,&(SCPad){.circle=polls==6});if(polls>120)stop("END TEST",0);return;}
   if(getenv("SC_TOGGLE_WIDE")&&(polls==1||polls==2||polls==3))
    pad_apply(h_probe,&(SCPad){.l2=polls!=3,.r2=polls!=3,.cross=polls!=3});
   if(polls==6||polls==9){
    pl_event(PL_INFO,"PROBE","%s poll=%u",probe,polls);
-   pad_apply(windows[0].handle,&(SCPad){.triangle=polls==6&&!strcmp(probe,"enter"),.cross=polls==6&&!strcmp(probe,"space")});
+   pad_apply(windows[0].handle,&(SCPad){.cross=polls==6&&!strcmp(probe,"enter"),.square=polls==6&&!strcmp(probe,"space")});
   }
   if(polls==40)dump_primary("full/hostlogs/career.ppm");
-  if((polls==45||polls==48)&&getenv("SC_CONFIRM"))pad_apply(windows[0].handle,&(SCPad){.triangle=polls==45});
+  if((polls==45||polls==48)&&getenv("SC_CONFIRM"))pad_apply(windows[0].handle,&(SCPad){.cross=polls==45});
+  /* Additional career clips can keep the game in the movie loop for hundreds of polls. */
+  if(polls==139 && getenv("SC_WAIT_WORLD") && !sc_in_world){--polls;return;}
   if(polls==140){dump_primary("full/hostlogs/base.ppm");pad_apply(h_probe,&(SCPad){.select=1});}
   if(polls==143)pad_apply(h_probe,&(SCPad){.triangle=1});
   if(polls==148)pad_apply(h_probe,&(SCPad){0});
@@ -78,7 +81,7 @@ static void menu_poll(void){
    int n=0;const uint8_t *keys=video.GetKeyboardState(&n);
    if(keys&&n>82){
     if(keys[67])stop("WINDOW CLOSED",0); /* F10 */
-    if(gdi_drawn>=5)pad_apply(h,&(SCPad){.down=keys[81],.up=keys[82],.left=keys[80],.right=keys[79],.cross=keys[44],.triangle=keys[40]||keys[8],.circle=keys[41]||keys[23],.start=keys[41],.select=keys[43],.r2=keys[20],.l2=keys[26],.ly=keys[82]?-100:keys[81]?100:0,.rx=keys[80]?-100:keys[79]?100:0,.lx=keys[4]?-100:keys[22]?100:0});
+    if(gdi_drawn>=5)pad_apply(h,&(SCPad){.down=keys[81],.up=keys[82],.left=keys[80],.right=keys[79],.square=keys[44],.cross=keys[40]||keys[8],.circle=keys[41]||keys[23],.start=keys[41],.select=keys[43],.r2=keys[20],.l2=keys[26],.ly=keys[82]?-100:keys[81]?100:0,.rx=keys[80]?-100:keys[79]?100:0,.lx=keys[4]?-100:keys[22]?100:0});
    }
   }
  }

@@ -3,6 +3,7 @@
 enum { WORLD_W=848, EXTRA_W=WORLD_W-640 };
 static void wide_begin(void){
  sc_in_world=1;
+ pl_event(PL_INFO,"VIDEO","city projection %ux480",sc_wide?WORLD_W:640);
  if(!sc_wide)return;
  for(unsigned i=0;i<32;i++){
   DD8 *s=&ds[i].s;

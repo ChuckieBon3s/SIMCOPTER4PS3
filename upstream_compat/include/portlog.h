@@ -10,6 +10,7 @@ typedef enum { PL_DEBUG, PL_INFO, PL_WARN, PL_ERROR } pl_level;
 int pl_open(const char *directory, const char *build_id);
 void pl_close(void);
 void pl_event(pl_level level, const char *category, const char *fmt, ...);
+void pl_record(unsigned kind,unsigned caller,unsigned detail,unsigned value);
 void pl_stage(const char *stage);
 void pl_trace(uint32_t guest_address, const char *name);
 void pl_api(const char *name, uint32_t caller, uint32_t result);

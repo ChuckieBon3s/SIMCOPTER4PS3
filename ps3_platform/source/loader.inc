@@ -8,7 +8,7 @@ static void run_loader(void){
  uint32_t save[]={g_eax,g_ebx,g_ecx,g_edx,g_edi,g_esi,g_esp,g_ebp,g_cur_func,api,MEM32(g_fs_base)};
  int fp=g_fp_top; uint16_t cw=g_fpu_cw;double st[8];memcpy(st,g_st,sizeof st);
  loading=1;
- pl_stage("CITY LOAD");
+ juliet_stage(10);pl_stage("CITY LOAD");
  pl_event(PL_INFO,"LOAD","start 004112F0 arg=%08x",arg);
  g_esp=0xaffff8;MEM32(g_esp)=0;MEM32(g_esp+4)=arg;
  MEM32(g_fs_base)=~0u;g_fp_top=0;
@@ -20,5 +20,5 @@ static void run_loader(void){
  g_fp_top=fp;g_fpu_cw=cw;memcpy(g_st,st,sizeof st);
  loading=0;loader_ctx=0;
  if(MEM32(arg)==1)wide_begin();
- pl_stage("CITY LOADER RETURNED");
+ juliet_stage(11);pl_stage("CITY LOADER RETURNED");
 }

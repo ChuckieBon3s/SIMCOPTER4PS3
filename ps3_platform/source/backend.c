@@ -39,7 +39,7 @@ static u32 *upload;
 static u32 upload_off;
 static void init_indexed(void);
 static void init_scaler(void){
-    FILE *flag=fopen("/dev_hdd0/game/SCPC00004/USRDIR/CPU_SCALE","rb");
+    FILE *flag=fopen("/dev_hdd0/game/SCPJ00410/USRDIR/CPU_SCALE","rb");
     if(flag){fclose(flag);pl_event(PL_INFO,"VIDEO","CPU_SCALE override");return;}
     if(height<480||width<848||width>1920||height>1080)return;
     void *p=memalign(1024*1024,2*SLOT_BYTES);
@@ -70,8 +70,10 @@ static void set_target(u32 i) {
     rsxSetSurface(context, &sf);
 }
 
+#include "pilot.inc"
 static void sysutil_cb(u64 status, u64 param, void *ud) {
     (void)param; (void)ud;
+    pilot_event(status);
     if (status == SYSUTIL_EXIT_GAME) {
         SDL_Event e;
         memset(&e, 0, sizeof e);
@@ -80,14 +82,24 @@ static void sysutil_cb(u64 status, u64 param, void *ud) {
     }
 }
 
+extern void fox_checkpoint(const char *,int);
+static int pad_ok;
+int fox_pad_start(void){
+ int rc=ioPadInit(7);
+ pad_ok=(rc==0);
+ return rc;
+}
 int lite_video_init(int *w, int *h) {
     videoState state;
     videoResolution res;
     videoConfiguration vcfg;
     int i;
     void *host = memalign(1024 * 1024, HOST_SIZE);
+    fox_checkpoint("03 RSX host allocation",host?0:-1);
     if (!host) return -1;
-    if (rsxInit(&context, CB_SIZE, HOST_SIZE, host) != 0 || !context) return -1;
+    int rc=rsxInit(&context, CB_SIZE, HOST_SIZE, host);
+    fox_checkpoint("03 rsxInit",rc);
+    if(rc || !context)return -2;
     if (videoGetState(0, 0, &state) != 0) return -1;
     if (videoGetResolution(state.displayMode.resolution, &res) != 0) return -1;
     memset(&vcfg, 0, sizeof vcfg);
@@ -106,7 +118,10 @@ int lite_video_init(int *w, int *h) {
         usleep(30);
     }
     label++;
-    if (videoConfigure(0, &vcfg, NULL, 0) != 0) return -1;
+    fox_checkpoint("03 videoConfigure begin",0);
+    rc=videoConfigure(0,&vcfg,NULL,0);
+    fox_checkpoint("03 videoConfigure result",rc);
+    if(rc)return -3;
     gcmSetFlipMode(GCM_FLIP_VSYNC);
     width = res.width; height = res.height; pitch = width * 4;
     for (i = 0; i < 2; i++) {
@@ -119,11 +134,12 @@ int lite_video_init(int *w, int *h) {
     void *depth = rsxMemalign(64, height * depth_pitch * 2);
     if (!depth || rsxAddressToOffset(depth, &depth_offset) != 0) return -1;
     set_target(cur);
+    fox_checkpoint("03 scaler",0);
     init_scaler();
-    init_indexed();
+    /* Plain 4:3 transfer, without indexed shaders. */
     sysUtilRegisterCallback(SYSUTIL_EVENT_SLOT0, sysutil_cb, NULL);
-    ioPadInit(7);
-    *w = (int)width; *h = (int)height;
+
+    *w = 640; *h = 480;
     return 0;
 }
 
@@ -144,9 +160,10 @@ static int ready_for_frame(void){
 }
 static void send_flip(void){
     gcmResetFlipStatus();
-    frame_stage(42,cur,"RSX flip");
+
     if(gcmSetFlip(context,cur)!=0){pl_event(PL_ERROR,"RSX","flip rejected");SDL_Event e={0};e.type=SDL_QUIT;lite_push_event(&e);return;}
     rsxFlushBuffer(context);
+    frame_stage(42,cur,"RSX flip");
     gcmSetWaitFlip(context);
     cur ^= 1;
     set_target(cur);
@@ -154,9 +171,16 @@ static void send_flip(void){
 }
 
 void lite_video_present(const Uint32 *px,int w,int h){
-    if(w!=(int)width||h!=(int)height||!ready_for_frame())return;
+    if(!px||w!=640||h!=480||!ready_for_frame())return;
+    unsigned dw=width<height*4/3?width:height*4/3, dh=dw*3/4;
+    unsigned left=(width-dw)/2, top=(height-dh)/2;
     borders_clean[cur]=0;
-    memcpy(buffer[cur],px,(size_t)h*pitch);
+    memset(buffer[cur],0,(size_t)height*pitch);
+    for(unsigned y=0;y<dh;y++){
+        u32 *dst=buffer[cur]+(top+y)*width+left;
+        const u32 *src=px+(y*480/dh)*640;
+        for(unsigned x=0;x<dw;x++)dst[x]=src[x*640/dw];
+    }
     send_flip();
 }
 
@@ -173,7 +197,8 @@ int sc_rsx_world(const DD8 *s){
     /* The other slot is in flight while the CPU prepares this one. */
     u64 start=sysGetSystemTime();
     dd8_expand(s,pixels);
-    sc_fps_overlay(pixels,s->w,s->h);
+    if(s->w==640&&s->h==480&&!sc_in_world)sc_fps_overlay(pixels,s->w,s->h);
+
     u64 expanded=sysGetSystemTime();
     if(!ready_for_frame())return -1;
     u64 ready=sysGetSystemTime();
@@ -232,7 +257,7 @@ static audioPortConfig acfg;
 static u64 block = 1, made;
 static unsigned submitted;   /* made: 48 kHz frames written so far */
 
-int lite_audio_start(void) {
+static int start_audio_port(void) {
     audioPortParam p;
     if(audio_ok)return 0;
     memset(&p,0,sizeof p);
@@ -248,6 +273,14 @@ int lite_audio_start(void) {
     if(audioPortStart(port)!=0){audioPortClose(port);audioQuit();return -1;}
     audio_ok = 1;
     return 0;
+}
+
+int lite_audio_start(void){
+ if(audio_ok)return 0;
+ fox_checkpoint("audio begin",0);
+ int rc=start_audio_port();
+ fox_checkpoint("audio result",rc);
+ return rc;
 }
 
 /* fill every block up to the hardware's read position */
@@ -284,13 +317,15 @@ void lite_audio_stop(void){if(audio_ok){audioPortStop(port);audioPortClose(port)
 SCPad sc_pad;
 void lite_poll(void) {
     static Uint32 buttons;
+    static SCPad raw;
+    sc_pad=raw;
     static Sint16 lx, ly;
     padInfo2 pi={0};
-    padData pd;
+    padData pd={0};
     sysUtilCheckCallback();
     audio_pump();
     memset(&pi, 0, sizeof pi);
-    if (ioPadGetInfo2(&pi) != 0 || !(pi.port_status[0]&1)) { buttons = 0; lx = ly = 0; sc_pad=(SCPad){0}; }
+    if (!pad_ok || ioPadGetInfo2(&pi) != 0 || !(pi.port_status[0]&1)) { buttons = 0; lx = ly = 0; sc_pad=(SCPad){0}; }
     if ((pi.port_status[0]&1) && ioPadGetData(0, &pd) == 0 && pd.len >= 8) {   /* len 0: nothing changed */
         sc_pad=(SCPad){
           .lx=(int)pd.ANA_L_H-128,.ly=(int)pd.ANA_L_V-128,
@@ -327,5 +362,7 @@ void lite_poll(void) {
         lx = (Sint16)(((int)pd.ANA_L_H - 128) * 256);
         ly = (Sint16)(((int)pd.ANA_L_V - 128) * 256);
     }
+    raw=sc_pad;
+    if(pilot_block(&sc_pad)){sc_pad=(SCPad){0};buttons=0;lx=ly=0;}
     lite_pad(buttons, lx, ly);
 }

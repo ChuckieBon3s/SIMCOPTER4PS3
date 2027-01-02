@@ -1,3 +1,8 @@
+#ifdef PROBE_PS3
+extern void juliet_stage(unsigned);
+#else
+#define juliet_stage(x) ((void)0)
+#endif
 #include "recomp_types.h"
 #include "recomp_funcs.h"
 #include "portlog.h"
@@ -9,7 +14,11 @@ double g_st[8]; int g_fp_top;
 #ifdef HOST_TEST
 #include <sys/statvfs.h>
 #else
-#include <lv2/sysfs.h>
+#include <ppu-lv2.h>
+static int disk_space(uint64_t *total,uint64_t *available){
+ lv2syscall3(840,(u64)"/dev_hdd0",(u64)total,(u64)available);
+ return_to_user_prog(int);
+}
 #endif
 static uint64_t usec(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return (uint64_t)t.tv_sec*1000000+t.tv_nsec/1000;}
 #include <setjmp.h>
@@ -50,13 +59,14 @@ void *hle_bounded_ptr(uint32_t va,uint64_t n){
 #include "../src/font.inc"
 #include "fps.inc"
 void recomp_trace_enter(uint32_t a){
+ if(calls<256||!(calls&63u))pl_record(1,a,g_esp,0);
  geom_profile_enter(a);
  if(a==0x4644d0)meter.pending=1;
  if(a==0x4D97B0)pl_stage("CRT constructors");
- if(a==0x4308b0){winmain=1;pl_stage("WinMain");}
+ if(a==0x4308b0){winmain=1;pl_event(PL_INFO,"WINMAIN","esp=%08x top=%08x slots=%u",g_esp,top,allocs);pl_stage("WinMain");juliet_stage(7);}
  /* Preserve watchdog and frame markers even when trace sampling is active. */
 #ifndef SC_FULL_TRACE
- if((calls&255u)==0)
+ if((calls&4095u)==0)
 #endif
    pl_trace(a,"lifted");
  if((calls&1023)==1023)pl_heartbeat();if(++calls-last_progress>6000000)stop("CALL LIMIT",a);
@@ -86,13 +96,17 @@ static unsigned findblock(uint32_t addr){
  return 32768;
 }
 static uint32_t allocate(uint32_t bytes,unsigned flags){
- if(allocs==32768||bytes>sizeof mem)return 0;
+ if(allocs==32768||bytes>sizeof mem)goto exhausted;
  if(top<=0xa00000&&(top==0xa00000||bytes>0xa00000-top))top=0xc00000;
- if(top>=sizeof mem||bytes>sizeof mem-top)return 0;
+ if(top>=sizeof mem||bytes>sizeof mem-top)goto exhausted;
  uint32_t addr=top;top+=((bytes?bytes:1)+15)&~15u;
+ pl_record(6,g_cur_func,addr,bytes);
  blocks[allocs].base=addr;blocks[allocs++].size=bytes;
  if(flags&8)memset(mem+addr,0,bytes);
  return addr;
+exhausted:
+ pl_event(PL_ERROR,"HEAP","request=%u top=%08x slots=%u caller=%08x",bytes,top,allocs,g_cur_func);
+ return 0;
 }
 static char version_path[512], string_path[512], game_root[512], temp_root[512], config_root[512];
 static int cd_ready(void){char p[600];snprintf(p,sizeof p,"%s/BMP/CATALOG.BMP",game_root);FILE *f=fopen(p,"rb");if(!f)return 0;fclose(f);return 1;}
@@ -103,7 +117,7 @@ static int map_path(uint32_t a,char *out,size_t cap){
  if(!strncasecmp(p,"simcopter",9)&&(p[9]=='\\'||p[9]=='/'))p+=10;
  if(strstr(p,"..")||strchr(p,':'))return 0;
  for(char *q=p;*q;q++){if(*q=='\\')*q='/';else if(*q>='a'&&*q<='z')*q-=32;}
- const char *root=game_root; if(!cd && !strncmp(p,"TEMP",4) && (p[4]==0||p[4]=='/')){root=temp_root;p+=4;while(*p=='/')p++;} if(!cd && !strcmp(p,"COPTER.CFG"))root=config_root; int n=snprintf(out,cap,"%s/%s",root,p);return n>=0&&(size_t)n<cap;
+ const char *root=game_root; if(!cd && !strncmp(p,"TEMP",4) && (p[4]==0||p[4]=='/')){root=temp_root;p+=4;while(*p=='/')p++;} if(!cd && (!strcmp(p,"COPTER.CFG")||!strcmp(p,"INPUT.CFG")))root=config_root; int n=snprintf(out,cap,"%s/%s",root,p);return n>=0&&(size_t)n<cap;
 }
 static int drive_letter(uint32_t a){return a?(MEM8(a)|32):'c';}
 
@@ -154,9 +168,8 @@ static void hardware_progress(void){
   if(!seen[idx]){seen[idx]=1;colors++;}
  }
  if(colors>64){
-  noted=1;pl_stage("MENU FRAME");scx_report("menu");
+  noted=1;juliet_stage(8);pl_stage("MENU FRAME");scx_report("menu");
   pl_event(PL_INFO,"MENU","draws=%u indices=%u frame=%u calls=%u",gdi_drawn,colors,ddframes,calls);
-  pl_flush();
  }
 }
 #endif
@@ -178,7 +191,17 @@ static void bridge(void){
   if(imp==0x62b944||imp==0x62b954||imp==0x62b958||imp==0x62b970)select_buffer(a);
   else if(imp!=0x62b960&&imp!=0x62b964)select_movie(a);
  }
+ int trace_import=import_count<256||(!(import_count&63u)&&imp!=0x62b8a0&&imp!=0x62b5c0);
+ if(trace_import)pl_record(2,g_cur_func,imp,a);
+ if(import_count<64)pl_event(PL_INFO,"CALL","%08x %s a=%08x b=%08x c=%08x",g_cur_func,name,a,b,c);
  switch(imports[api].addr){
+ case 0x62b548:{
+  char key[256];n=3;v=2;
+  if(c)MEM32(c)=0;else v=87;
+  pl_event(PL_INFO,"REG","open root=%08x key=%s status=%u",a,profile_guest(b,key,sizeof key)?key:"(null)",v);
+  break;}
+ case 0x62b544:n=6;v=6;pl_event(PL_INFO,"REG","query invalid handle=%08x",a);break;
+ case 0x62b54c:n=1;v=(a>=0x80000000u&&a<=0x80000006u)?0:6;break;
  case 0x62b82c:n=5;
 #ifdef HOST_TEST
  menu_poll();
@@ -213,7 +236,7 @@ static void bridge(void){
  case 0x62b95c:n=7;if(a==sm.guest&&a){if(ARG(7)!=0)stop("SMACK BUFFER FLAGS",ARG(7));sm.x=b;sm.y=c;sm.pitch=ARG(4);sm.height=ARG(5);sm.dst=ARG(6);sm_copy();}break;
  case 0x62b93c:n=1;if(a==sm.guest&&a){
 #ifndef HOST_TEST
- SDL_Delay(1);
+ if(usec()-sm.start<(uint64_t)sm.m.index*1000000*sm.m.den/sm.m.num)SDL_Delay(1);else SDL_Delay(0);
 #else
  if(getenv("SC_FAST_MOVIES"))break;
  struct timespec delay={0,1000000};nanosleep(&delay,NULL);
@@ -225,6 +248,14 @@ static void bridge(void){
  uint32_t sp=g_esp,cur=g_cur_func,regs[]={g_ebx,g_esi,g_edi,g_ebp};unsigned saved_api=api;
  const char desc[]="Primary Sound Driver",mod[]="";uint32_t text=allocate(sizeof desc+sizeof mod,0);if(!text){v=0x8007000eu;break;}memcpy(hle_bounded_ptr(text,sizeof desc+sizeof mod),desc,sizeof desc);MEM8(text+sizeof desc)=0;
  g_esp-=20;MEM32(g_esp)=0;MEM32(g_esp+4)=0;MEM32(g_esp+8)=text;MEM32(g_esp+12)=text+sizeof desc;MEM32(g_esp+16)=b;f();if(g_esp!=sp)stop("DSOUND CALLBACK STACK",a);api=saved_api;g_cur_func=cur;g_ebx=regs[0];g_esi=regs[1];g_edi=regs[2];g_ebp=regs[3];v=0;break;}
+ case 0x62b7b4:{
+  n=1;int slot=window_slot(a);static unsigned destroying;
+  if(slot<0||(destroying&(1u<<slot))){last_error=1400;break;}
+  destroying|=1u<<slot;
+  mq_send(a,2,0,0);mq_send(a,0x82,0,0);
+  if(focus==a)focus=0;
+  memset(&windows[slot],0,sizeof windows[slot]);
+  destroying&=~(1u<<slot);v=1;pl_event(PL_INFO,"WINDOW","DestroyWindow completed %08x",a);break;}
  case 0x62b7c8:{n=12;char key[256];unsigned k,i;if(b<=0xffff){k=b-0xc100u;}else{if(!profile_guest(b,key,sizeof key))break;for(k=0;k<32;k++)if(classes[k].name[0]&&!strcasecmp(classes[k].name,key))break;}if(k>=32||!classes[k].name[0]){last_error=1407;break;}for(i=0;i<16&&windows[i].handle;i++);if(i==16){last_error=8;break;}uint32_t h=0x60050000u+i;memset(&windows[i],0,sizeof windows[i]);windows[i].handle=h;windows[i].style=ARG(4);windows[i].exstyle=a;windows[i].x=ARG(5);windows[i].y=ARG(6);windows[i].w=ARG(7);windows[i].h=ARG(8);windows[i].parent=ARG(9);windows[i].id=ARG(10);windows[i].instance=ARG(11);windows[i].proc=(uint32_t)classes[k].data[4]|(uint32_t)classes[k].data[5]<<8|(uint32_t)classes[k].data[6]<<16|(uint32_t)classes[k].data[7]<<24;
  uint32_t cs=g_esp-48;for(unsigned j=0;j<12;j++)MEM32(cs+4*j)=0;MEM32(cs)=ARG(12);MEM32(cs+4)=ARG(11);MEM32(cs+8)=ARG(10);MEM32(cs+12)=ARG(9);MEM32(cs+16)=ARG(8);MEM32(cs+20)=ARG(7);MEM32(cs+24)=ARG(6);MEM32(cs+28)=ARG(5);MEM32(cs+32)=ARG(4);MEM32(cs+36)=c;MEM32(cs+40)=b;MEM32(cs+44)=a;
  pl_event(PL_INFO,"WINDOW","create hwnd=%08x proc=%08x size=%dx%d",h,windows[i].proc,windows[i].w,windows[i].h);g_esp=cs;
@@ -261,7 +292,7 @@ static void bridge(void){
  if(c!=0&&c!=0x4000){stop("OPENFILE MODE",c);}
  FILE *f=fopen(p,"rb");pl_file(p,"OpenFile",f?0:2,0);if(f){if(c==0x4000){fclose(f);v=1;last_error=0;}else{for(unsigned i=0;i<128;i++)if(!files[i]){files[i]=f;v=0x61000000u+i;last_error=0;break;}if(v==~0u){fclose(f);last_error=4;}}}MEM16(b+2)=last_error;break;}
  case 0x62b620:n=1;v=~0u;if(a-0x61000000u<128&&files[a-0x61000000u]){v=fclose(files[a-0x61000000u])?~0u:0;files[a-0x61000000u]=NULL;}break;
- case 0x62b5c8:{n=7;char p[1024];v=~0u;last_error=2;if(map_path(a,p,sizeof p)){int writable=!strncmp(p,temp_root,strlen(temp_root))&&p[strlen(temp_root)]=='/';writable |= !strncmp(p,config_root,strlen(config_root)) && !strcmp(p+strlen(config_root),"/COPTER.CFG");unsigned mode=ARG(5);int flags=(b&0x40000000u)?((b&0x80000000u)?O_RDWR:O_WRONLY):O_RDONLY;if(!writable&&((b&0x40000000u)||mode!=3)){last_error=5;break;}switch(mode){case 1:flags|=O_CREAT|O_EXCL;break;case 2:flags|=O_CREAT|O_TRUNC;break;case 3:break;case 4:flags|=O_CREAT;break;case 5:flags|=O_TRUNC;break;default:last_error=87;break;}if(last_error==87)break;int fd=open(p,flags,0600);FILE *f=fd<0?NULL:fdopen(fd,(flags&O_RDWR)?"r+b":(flags&O_WRONLY)?"wb":"rb");if(fd>=0&&!f)close(fd);pl_file(p,"open",f?0:2,0);if(f){for(unsigned i=0;i<128;i++)if(!files[i]){files[i]=f;v=0x61000000+i;last_error=0;break;}if(v==~0u)fclose(f);}}break;}
+ case 0x62b5c8:{n=7;char p[1024];v=~0u;last_error=2;if(map_path(a,p,sizeof p)){int writable=!strncmp(p,temp_root,strlen(temp_root))&&p[strlen(temp_root)]=='/';writable |= !strncmp(p,config_root,strlen(config_root)) && (!strcmp(p+strlen(config_root),"/COPTER.CFG")||!strcmp(p+strlen(config_root),"/INPUT.CFG"));unsigned mode=ARG(5);int flags=(b&0x40000000u)?((b&0x80000000u)?O_RDWR:O_WRONLY):O_RDONLY;if(!writable&&((b&0x40000000u)||mode!=3)){last_error=5;break;}switch(mode){case 1:flags|=O_CREAT|O_EXCL;break;case 2:flags|=O_CREAT|O_TRUNC;break;case 3:break;case 4:flags|=O_CREAT;break;case 5:flags|=O_TRUNC;break;default:last_error=87;break;}if(last_error==87)break;int fd=open(p,flags,0600);FILE *f=fd<0?NULL:fdopen(fd,(flags&O_RDWR)?"r+b":(flags&O_WRONLY)?"wb":"rb");if(fd>=0&&!f)close(fd);pl_file(p,"open",f?0:2,0);if(f){for(unsigned i=0;i<128;i++)if(!files[i]){files[i]=f;v=0x61000000+i;last_error=0;break;}if(v==~0u)fclose(f);}}break;}
  case 0x62b758:n=5;if(ARG(5))stop("overlapped write",a);if(ARG(4))MEM32(ARG(4))=0;if(a-0x61000000u<128&&files[a-0x61000000u]){size_t got=fwrite(hle_bounded_ptr(b,c),1,c,files[a-0x61000000u]);if(ARG(4))MEM32(ARG(4))=got;v=got==c;}break;
  case 0x62b66c:case 0x62b64c:{n=imports[api].addr==0x62b66c?1:2;char p[1024];last_error=5;if(map_path(a,p,sizeof p)&&!strncmp(p,temp_root,strlen(temp_root))&&p[strlen(temp_root)]=='/'){v=!(n==1?unlink(p):mkdir(p,0700));last_error=v?0:5;}break;}
  case 0x62b5c4:n=1;if(a-0x61000000u<128&&files[a-0x61000000u]){v=!fclose(files[a-0x61000000u]);files[a-0x61000000u]=NULL;}break;
@@ -275,7 +306,7 @@ uint64_t unit=0,freeblocks=0,total=0;
 #ifdef HOST_TEST
  struct statvfs st;if(!statvfs(".",&st)){unit=st.f_frsize;freeblocks=st.f_bavail;total=st.f_blocks;}
 #else
- uint32_t blocksize=0;uint64_t blocks=0;if(!sysFsGetFreeSize("/dev_hdd0",&blocksize,&blocks)){unit=blocksize;freeblocks=blocks;total=blocks;}
+ uint64_t bytes=0,avail=0;if(!disk_space(&bytes,&avail)){unit=4096;freeblocks=avail/unit;total=bytes/unit;}
 #endif
  if(unit>=512&&unit%512==0){MEM32(b)=unit/512;MEM32(c)=512;uint64_t limit=0x7fffffffu/unit;MEM32(ARG(4))=freeblocks>limit?limit:freeblocks;MEM32(ARG(5))=total>limit?limit:total;v=1;}break;}
  case 0x62b5e8:{n=2;static const char drives[]="C:\\\0D:\\\0";if(a<sizeof drives)v=sizeof drives;else{memcpy(hle_bounded_ptr(b,sizeof drives),drives,sizeof drives);v=sizeof drives-1;}break;}
@@ -292,6 +323,9 @@ uint64_t unit=0,freeblocks=0,total=0;
  case 0x62b7a0: n=1;switch(a){case 0:v=640;break;case 1:v=480;break;default:stop("GetSystemMetrics unsupported index",a);}break;
 
  case 0x62b698:case 0x62b69c:{n=1;unsigned i=findblock(a);if(i==32768)last_error=6;v=imp==0x62b698?(i==32768?0x8000:0):(i==32768?0:blocks[i].size);break;}
+ /* GlobalAlloc here supports fixed blocks only. */
+ case 0x62b6a0:pl_event(PL_INFO,"EXIT","ExitProcess code=%u",a);stop(a?"GAME EXIT ERROR":"USER EXIT",a);break;
+ case 0x62b608:case 0x62b6cc:n=1;if(findblock(a)==32768)last_error=6;else {last_error=0;v=imp==0x62b608?a:1;}break;
  case 0x62b768:case 0x62b6b4:n=2;if(a&2)stop("MOVABLE ALLOC",a);v=allocate(b,(a&64)?8:0);break;
  case 0x62b720:case 0x62b6a4:{n=1;unsigned i=findblock(a);if(i<32768)blocks[i].base=0;else v=a;break;}
  case 0x62b5a4:n=2;v=select_font(gdi_dc(a),b);break;
@@ -373,13 +407,15 @@ uint64_t unit=0,freeblocks=0,total=0;
  case 0x62b74c:n=1;v=a;break;
  default:pl_missing(name,g_cur_func);stop(name,imports[api].addr);
  }
+ if(trace_import)pl_record(3,g_cur_func,imp,v);
  g_eax=v;g_esp+=4*(1+n);import_count++;
 #ifndef SC_FULL_TRACE
- if((import_count&127u)==0)
+ if(trace_import&&((import_count-1)&4095u)==0)
 #endif
    pl_api(name,g_cur_func,v);
 }
 recomp_func_t recomp_lookup_import(uint32_t va){
+ if(va>=0x60000000u)pl_record(5,g_cur_func,va,g_esp);
  if(va>=SB_CALL&&va<SB_CALL+21){buffer_slot=va-SB_CALL;return buffer_com;}
  if(va>=DS_CALL&&va<DS_CALL+11){sound_slot=va-DS_CALL;return sound_com;}
  if(va>=DDCALL&&va<DDCALL+0x400){ddkind=(va-DDCALL)/256;ddslot=(va-DDCALL)%256;return ddcom;}
@@ -425,12 +461,7 @@ int boot(const char *path){
  const char *slash=strrchr(path,'/');size_t prefix=slash?(size_t)(slash-path+1):0;
  if(prefix+12>sizeof string_path)stop("RESOURCE PATH",0);
  sc_in_world=0;
-#ifdef HOST_TEST
- const char *wide=getenv("SC_WIDE");sc_wide=wide&&!strcmp(wide,"1");
-#else
- const char *mode="/dev_hdd0/game/SCPC00004/USRDIR/WIDESCREEN";
- FILE *flag=fopen(mode,"rb");sc_wide=flag!=NULL;if(flag)fclose(flag);
-#endif
+ sc_wide=1;
  pl_event(PL_INFO,"VIDEO","game width=%d height=480",sc_wide?848:640);
  memcpy(version_path,path,prefix);strcpy(version_path+prefix,"VERSION.DAT");
  memcpy(string_path,path,prefix);strcpy(string_path+prefix,"STRINGS.DAT");
@@ -439,16 +470,20 @@ int boot(const char *path){
 #ifdef HOST_TEST
  memcpy(config_root,path,prefix);strcpy(config_root+prefix,"CONFIG");
 #else
- strcpy(config_root,"/dev_hdd0/game/SCPC00004/USRDIR/CONFIG");
+ strcpy(config_root,"/dev_hdd0/game/SCPJ00410/USRDIR/CONFIG");
 #endif
- if(mkdir(config_root,0700)&&errno!=EEXIST)stop("CONFIG DIRECTORY",0);
+ pl_event(PL_INFO,"CONFIG","root=%s",config_root);
+ if(mkdir(config_root,0700)&&errno!=EEXIST)stop("CONFIG DIRECTORY",errno);
+ struct stat st;
+ if(stat(config_root,&st)||!S_ISDIR(st.st_mode))stop("CONFIG PATH",0);
  
 #ifdef HOST_TEST
  memcpy(temp_root,path,prefix);strcpy(temp_root+prefix,"TEMP");
 #else
- strcpy(temp_root,"/dev_hdd0/game/SCPC00004/USRDIR/TEMP");
+ strcpy(temp_root,"/dev_hdd0/game/SCPJ00410/USRDIR/TEMP");
 #endif
- if(mkdir(temp_root,0700)&&errno!=EEXIST)stop("TEMP DIRECTORY",0);
+ if(mkdir(temp_root,0700)&&errno!=EEXIST)stop("TEMP DIRECTORY",errno);
+ if(stat(temp_root,&st)||!S_ISDIR(st.st_mode))stop("TEMP PATH",0);
  g_mem_base=(ptrdiff_t)(uintptr_t)mem;
  pl_stage("Validate function table");
  for(unsigned i=0;i<recomp_dispatch_count;i++){
@@ -464,7 +499,7 @@ int boot(const char *path){
  if(n!=0x22c000||h!=DATA_HASH||extra!=EOF)stop("INIT DAT INVALID",h);
  g_eax=g_ebx=g_ecx=g_edx=g_ebp=g_esi=g_edi=g_cur_func=0;g_esp=0xbffff0;
  MEM32(g_fs_base)=~0u;MEM32(g_fs_base+4)=0xc00000;MEM32(g_fs_base+8)=0xa00000;
- pl_stage("Classics CRT entry 004DCF20");pl_flush();
+ juliet_stage(6);pl_stage("Classics CRT entry 004DCF20");pl_flush();
  recomp_func_t start=recomp_lookup(0x4dcf20);if(!start)stop("ENTRY MISSING",0);
  start();stop("ENTRY RETURNED",g_eax);return 0;
 }
